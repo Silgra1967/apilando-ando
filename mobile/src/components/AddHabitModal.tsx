@@ -137,7 +137,16 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
                   ]}
                   onPress={() => setColor(c.hex)}
                 >
-                  {color === c.hex && <Text style={styles.checkMark}>✓</Text>}
+                  {color === c.hex && (
+                    <Text
+                      style={[
+                        styles.checkMark,
+                        (c.hex === '#D6E85A' || c.hex === '#8FD6D3') && styles.checkMarkDark,
+                      ]}
+                    >
+                      ✓
+                    </Text>
+                  )}
                 </TouchableOpacity>
               ))}
             </View>
@@ -193,7 +202,7 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
               disabled={!name.trim() || isSaving || hasActiveHabit}
             >
               {isSaving ? (
-                <ActivityIndicator size="small" color="#FFF" />
+                <ActivityIndicator size="small" color={colors.onCoral} />
               ) : (
                 <Text style={styles.saveBtnText}>{t.modals.addBtn}</Text>
               )}
@@ -209,7 +218,7 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(45, 49, 46, 0.45)',
+    backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
   },
   sheetContainer: {
@@ -323,8 +332,11 @@ const createStyles = (colors: ThemeColors) =>
   },
   checkMark: {
     fontFamily: THEME.fonts.semibold,
-    color: '#FFF',
+    color: colors.onCoral,
     fontSize: 14,
+  },
+  checkMarkDark: {
+    color: '#121E1C',
   },
   anchorChipsRow: {
     flexDirection: 'row',
@@ -357,7 +369,7 @@ const createStyles = (colors: ThemeColors) =>
   },
   saveBtnText: {
     fontFamily: THEME.fonts.semibold,
-    color: '#FFF',
+    color: colors.onCoral,
     fontSize: 15,
   },
   blockedBox: {

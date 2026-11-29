@@ -94,14 +94,14 @@ export const MonthlyReviewContent: React.FC<MonthlyReviewContentProps> = ({
   return (
     <View style={embedded ? styles.embeddedContainer : undefined}>
       <View style={styles.header}>
-        <View>
+        <View style={styles.headerTextCol}>
           <Text style={styles.badgeText}>{t.monthly.kicker}</Text>
           <Text style={styles.title}>
             {formatText(t.monthly.title, { month: capitalizedMonth })}
           </Text>
         </View>
         {!embedded && onClose && (
-          <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+          <TouchableOpacity onPress={onClose} style={styles.closeBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Text style={styles.closeBtnText}>✕</Text>
           </TouchableOpacity>
         )}
@@ -239,7 +239,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
     },
     modalOverlay: {
       flex: 1,
-      backgroundColor: 'rgba(18, 30, 28, 0.55)',
+      backgroundColor: colors.overlayStrong,
       justifyContent: 'flex-end',
     },
     sheetContainer: {
@@ -258,7 +258,12 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'flex-start',
+      gap: 12,
       marginBottom: 20,
+    },
+    headerTextCol: {
+      flex: 1,
+      flexShrink: 1,
     },
     badgeText: {
       fontFamily: THEME.fonts.semibold,
@@ -271,10 +276,15 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
     title: {
       fontFamily: THEME.fonts.medium,
       fontSize: 21,
+      lineHeight: 27,
       color: colors.dark,
     },
     closeBtn: {
-      padding: 8,
+      width: 34,
+      height: 34,
+      flexShrink: 0,
+      alignItems: 'center',
+      justifyContent: 'center',
       backgroundColor: colors.white,
       borderRadius: THEME.radius.full,
       borderWidth: 1,
@@ -402,7 +412,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
     },
     promoteBtnText: {
       fontFamily: THEME.fonts.semibold,
-      color: '#FFFFFF',
+      color: colors.onCoral,
       fontSize: 13,
       textAlign: 'center',
     },

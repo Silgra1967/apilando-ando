@@ -15,6 +15,7 @@ import {
   scheduleDailyReminder,
   cancelDailyReminders,
   cancelShieldAlerts,
+  setDailyReminderSuppressionCheck,
 } from '../services/notificationService';
 
 export { toLocalDateStr };
@@ -840,7 +841,7 @@ export const useHabitStore = create<HabitStore>((set, get) => ({
     const anchorHabit: Habit = {
       id: 'sim_anchor_1',
       name: 'Caminar 20 minutos',
-      color: '#8FA89B',
+      color: '#4C6358',
       anchorText: 'Después del café mañanero',
       status: 'anchor',
       currentStreak: 180,
@@ -865,7 +866,7 @@ export const useHabitStore = create<HabitStore>((set, get) => ({
     const maintenanceHabit: Habit = {
       id: 'sim_maint_1',
       name: 'Leer 10 minutos',
-      color: '#D6C7A1',
+      color: '#D6E85A',
       anchorText: '↳ Después de Caminar 20 minutos',
       status: 'maintenance',
       currentStreak: 45,
@@ -887,7 +888,7 @@ export const useHabitStore = create<HabitStore>((set, get) => ({
     const activeHabit: Habit = {
       id: 'sim_active_1',
       name: 'Meditar 5 minutos',
-      color: '#A89BB9',
+      color: '#8FD6D3',
       anchorText: '↳ Después de Leer 10 minutos',
       status: 'active',
       currentStreak: 12,
@@ -902,7 +903,7 @@ export const useHabitStore = create<HabitStore>((set, get) => ({
     const pausedHabit: Habit = {
       id: 'sim_paused_1',
       name: 'Entrenar fuerza en casa',
-      color: '#D97D64',
+      color: '#E85B4A',
       status: 'paused',
       currentStreak: 15,
       bestStreak: 15,
@@ -972,3 +973,8 @@ export const useHabitStore = create<HabitStore>((set, get) => ({
     ]);
   },
 }));
+
+setDailyReminderSuppressionCheck(() => {
+  const { habits, logs } = useHabitStore.getState();
+  return areTodayCheckableHabitsCompleted(habits, logs);
+});

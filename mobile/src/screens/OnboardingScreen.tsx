@@ -908,7 +908,7 @@ const createStyles = (colors: ThemeColors) =>
     borderColor: colors.lima,
   },
   ruleCardCoral: {
-    borderColor: '#F5C4BC',
+    borderColor: colors.coralBorder,
   },
   ruleCardAqua: {
     borderColor: colors.aqua,

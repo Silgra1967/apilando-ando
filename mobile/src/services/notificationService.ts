@@ -2,16 +2,40 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { AppLanguage, toLocalDateStr } from '../types/habit';
 
+let shouldSuppressDailyReminder: (() => boolean) | null = null;
+
+/**
+ * Permite al store registrar una verificación en vivo para suprimir en primer plano
+ * cualquier recordatorio diario si los hábitos tildables de hoy ya fueron completados.
+ */
+export function setDailyReminderSuppressionCheck(checkFn: () => boolean): void {
+  shouldSuppressDailyReminder = checkFn;
+}
+
 // Configuración de cómo se comporta la notificación si la app está en primer plano (solo nativo)
 if (Platform.OS !== 'web') {
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
+    handleNotification: async (notification) => {
+      const isDailyReminder =
+        notification.request.content.data?.type === 'daily_reminder' ||
+        notification.request.identifier.startsWith('daily_reminder_');
+      if (isDailyReminder && shouldSuppressDailyReminder?.()) {
+        return {
+          shouldShowAlert: false,
+          shouldPlaySound: false,
+          shouldSetBadge: false,
+          shouldShowBanner: false,
+          shouldShowList: false,
+        };
+      }
+      return {
+        shouldShowAlert: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+        shouldShowBanner: true,
+        shouldShowList: true,
+      };
+    },
   });
 }
 
@@ -38,7 +62,7 @@ export async function requestNotificationPermissions(): Promise<boolean> {
           name: 'Recordatorios de Hábitos',
           importance: Notifications.AndroidImportance.HIGH,
           vibrationPattern: [0, 250, 250, 250],
-          lightColor: '#8FA89B',
+          lightColor: '#E85B4A',
         });
       } catch (channelError) {
         // En Expo Go o dispositivos con restricciones de canales, evitar que la app crashee
@@ -62,9 +86,20 @@ function enqueueReminderTask(task: () => Promise<void>): Promise<void> {
   return next;
 }
 
+const DAILY_REMINDER_DAYS_AHEAD = 14;
+
+async function safeCancelById(identifier: string): Promise<void> {
+  try {
+    await Notifications.cancelScheduledNotificationAsync(identifier);
+  } catch (err) {
+    console.warn(`Error cancelando notificación ${identifier}:`, err);
+  }
+}
+
 async function cancelDailyRemindersInternal(): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
+    const idsToCancel = new Set<string>();
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
     for (const notif of scheduled) {
       const notifType = notif.content.data?.type;
@@ -72,9 +107,19 @@ async function cancelDailyRemindersInternal(): Promise<void> {
       const isDailyById = notif.identifier.startsWith('daily_reminder_');
       const isLegacyWithoutType = !notifType;
       if (isDailyByData || isDailyById || isLegacyWithoutType) {
-        await Notifications.cancelScheduledNotificationAsync(notif.identifier);
+        idsToCancel.add(notif.identifier);
       }
     }
+
+    // Cancelación determinística por ID para hoy y los próximos días,
+    // como respaldo por si el listado nativo omitiera alguna instancia.
+    const now = new Date();
+    for (let offset = 0; offset < DAILY_REMINDER_DAYS_AHEAD; offset++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+      idsToCancel.add(`daily_reminder_${toLocalDateStr(d)}`);
+    }
+
+    await Promise.all(Array.from(idsToCancel).map((id) => safeCancelById(id)));
   } catch (err) {
     console.warn('Error cancelando recordatorios diarios:', err);
   }
@@ -113,7 +158,7 @@ export async function scheduleDailyReminder(
       const minutes = Number.isNaN(parsedMinutes) ? 0 : parsedMinutes;
 
       const now = new Date();
-      const DAYS_AHEAD = 14;
+      const DAYS_AHEAD = DAILY_REMINDER_DAYS_AHEAD;
       const notifTitle =
         language === 'en' ? '🌱 Time for your routine' : '🌱 Momento de tu rutina';
       const notifBody =

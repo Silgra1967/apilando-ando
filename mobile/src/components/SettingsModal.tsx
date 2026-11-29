@@ -270,7 +270,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   value={notificationsEnabled}
                   onValueChange={handleToggleNotifications}
                   trackColor={{ false: colors.border, true: colors.sage }}
-                  thumbColor={notificationsEnabled ? '#FFFFFF' : '#F4F3F4'}
+                  thumbColor={notificationsEnabled ? colors.onCoral : colors.switchThumbOff}
                 />
               </View>
 
@@ -522,7 +522,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
   StyleSheet.create({
     modalOverlay: {
       flex: 1,
-      backgroundColor: 'rgba(18, 30, 28, 0.55)',
+      backgroundColor: colors.overlayStrong,
       justifyContent: 'flex-end',
     },
     sheetContainer: {
@@ -839,7 +839,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
     },
     confirmResetBtn: {
       flex: 1,
-      backgroundColor: '#C0392B',
+      backgroundColor: colors.danger,
       paddingVertical: 10,
       borderRadius: THEME.radius.md,
       alignItems: 'center',
@@ -847,7 +847,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
     confirmResetText: {
       fontFamily: THEME.fonts.semibold,
       fontSize: 12,
-      color: '#FFFFFF',
+      color: colors.onDanger,
     },
     inactiveHabitRow: {
       flexDirection: 'row',
@@ -894,7 +894,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
     resumeSmallBtnText: {
       fontFamily: THEME.fonts.semibold,
       fontSize: 11,
-      color: '#121E1C',
+      color: colors.onAqua,
     },
     viewSmallBtn: {
       backgroundColor: colors.white,

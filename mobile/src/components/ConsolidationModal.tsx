@@ -59,7 +59,7 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(45, 49, 46, 0.55)',
+    backgroundColor: colors.overlayStrong,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
@@ -119,7 +119,7 @@ const createStyles = (colors: ThemeColors) =>
   },
   primaryBtnText: {
     fontFamily: THEME.fonts.semibold,
-    color: '#FFF',
+    color: colors.onCoral,
     fontSize: 14,
   },
   secondaryBtn: {

@@ -862,7 +862,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
     gap: 10,
     backgroundColor: colors.coralLight,
     borderWidth: 1,
-    borderColor: '#F5C4BC',
+    borderColor: colors.coralBorder,
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1017,7 +1017,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
   },
   helpOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(18, 30, 28, 0.45)',
+    backgroundColor: colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
@@ -1068,7 +1068,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
   helpCloseBtnText: {
     fontFamily: THEME.fonts.semibold,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: colors.onCoral,
   },
   graduatedCard: {
     flex: 1,
@@ -1139,7 +1139,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
     alignSelf: 'flex-start',
     backgroundColor: colors.aquaLight,
     borderWidth: 1,
-    borderColor: '#BCE6E4',
+    borderColor: colors.aquaBorder,
     paddingHorizontal: 9,
     paddingVertical: 2,
     borderRadius: THEME.radius.full,
@@ -1268,7 +1268,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
   },
   groupModalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(18, 30, 28, 0.45)',
+    backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
   },
   groupModalSheet: {
@@ -1439,7 +1439,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
   },
   bigCheckButtonText: {
     fontFamily: THEME.fonts.semibold,
-    color: '#FFFFFF',
+    color: colors.onCoral,
     fontSize: 15,
   },
   bigCheckButtonTextDone: {

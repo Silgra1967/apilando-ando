@@ -310,7 +310,7 @@ export const DetailScreen: React.FC<DetailScreenProps> = ({
                       ]}
                     >
                       {isDone ? (
-                        <Check size={15} color="#003836" strokeWidth={2.8} />
+                        <Check size={15} color={colors.onAqua} strokeWidth={2.8} />
                       ) : isShield ? (
                         <Shield size={14} color={colors.shieldGold} />
                       ) : (
@@ -645,7 +645,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
     borderRadius: 18,
     backgroundColor: colors.coralLight,
     borderWidth: 1,
-    borderColor: '#F5C4BC',
+    borderColor: colors.coralBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -808,7 +808,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
   dayCellShield: {
     backgroundColor: colors.shieldGoldLight,
     borderWidth: 1,
-    borderColor: '#FFCDAC',
+    borderColor: colors.shieldGoldBorder,
   },
   dayCellToday: {
     backgroundColor: colors.cream,

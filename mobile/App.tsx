@@ -147,7 +147,24 @@ function AppContent() {
 
     const appStateSub = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active') {
+        const latestDate = toLocalDateStr(new Date());
+        const sameDay = latestDate === currentDateKey;
         syncCurrentDate();
+        if (sameDay) {
+          const state = useHabitStore.getState();
+          if (state.isLoaded && state.settings.onboardingCompleted) {
+            if (state.settings.notificationsEnabled) {
+              const allTodayDone = areTodayCheckableHabitsCompleted(state.habits, state.logs);
+              scheduleDailyReminder(
+                state.settings.reminderTime || '20:00',
+                allTodayDone,
+                state.settings.language || 'es'
+              );
+            } else {
+              cancelDailyReminders();
+            }
+          }
+        }
       }
     });
 
@@ -214,15 +231,6 @@ function AppContent() {
           setPendingShieldHabits([]);
           setPendingShieldDate(null);
           cancelShieldAlerts();
-
-          // Disparo automático de Revisión Mensual (día 1 o últimos 2 días del mes, una sola vez por mes)
-          const now = new Date();
-          const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-          const isReviewWindow = now.getDate() === 1 || now.getDate() >= daysInMonth - 1;
-          const reviewKey = getMonthlyReviewKey(now);
-          if (isReviewWindow && settings.lastMonthlyReviewDismissed !== reviewKey) {
-            setMonthlyReviewVisible(true);
-          }
         }
       });
     }
@@ -233,6 +241,64 @@ function AppContent() {
     settings.notificationsEnabled,
     settings.language,
     currentDateKey,
+  ]);
+
+  // Disparo automático de Revisión Mensual:
+  // - El último día del mes, únicamente después de completar los hábitos tildables del día.
+  // - O el día 1 del mes siguiente (cierre del mes anterior) si aún no se revisó.
+  useEffect(() => {
+    if (!isLoaded || !settings.onboardingCompleted || habits.length === 0) return;
+    if (
+      shieldModalVisible ||
+      consolidationModalVisible ||
+      addHabitModalVisible ||
+      settingsModalVisible ||
+      stickersModalVisible ||
+      milestoneCelebration !== null ||
+      monthlyReviewVisible
+    ) {
+      return;
+    }
+
+    const [year, month, day] = currentDateKey.split('-').map(Number);
+    const now = new Date(year, month - 1, day);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const isFirstDayOfMonth = now.getDate() === 1;
+    const isLastDayOfMonth = now.getDate() === daysInMonth;
+
+    if (!isFirstDayOfMonth && !isLastDayOfMonth) return;
+
+    const reviewKey = getMonthlyReviewKey(now);
+    if (settings.lastMonthlyReviewDismissed === reviewKey) return;
+
+    if (isLastDayOfMonth) {
+      const hasCheckable = habits.some(
+        (h) => h.status === 'active' || h.status === 'maintenance'
+      );
+      if (!hasCheckable || !areTodayCheckableHabitsCompleted(habits, logs)) {
+        return;
+      }
+    }
+
+    const timer = setTimeout(() => {
+      setMonthlyReviewVisible(true);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [
+    isLoaded,
+    settings.onboardingCompleted,
+    settings.lastMonthlyReviewDismissed,
+    habits,
+    logs,
+    currentDateKey,
+    shieldModalVisible,
+    consolidationModalVisible,
+    addHabitModalVisible,
+    settingsModalVisible,
+    stickersModalVisible,
+    milestoneCelebration,
+    monthlyReviewVisible,
   ]);
 
   const checkableHabits = useMemo(

@@ -103,7 +103,7 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(45, 49, 46, 0.6)',
+    backgroundColor: colors.overlayStrong,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
@@ -185,7 +185,7 @@ const createStyles = (colors: ThemeColors) =>
     alignItems: 'center',
     backgroundColor: colors.shieldGoldLight,
     borderWidth: 1,
-    borderColor: '#F9E79F',
+    borderColor: colors.shieldGoldBorder,
     borderRadius: THEME.radius.md,
     padding: 12,
     width: '100%',

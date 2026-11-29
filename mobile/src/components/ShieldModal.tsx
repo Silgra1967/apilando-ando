@@ -277,7 +277,7 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(18, 30, 28, 0.45)',
+    backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
   },
   sheetContainer: {
@@ -424,7 +424,7 @@ const createStyles = (colors: ThemeColors) =>
   },
   groupedRowChecked: {
     backgroundColor: colors.coralLight,
-    borderColor: '#F5C4BC',
+    borderColor: colors.coralBorder,
   },
   groupedCheck: {
     width: 24,

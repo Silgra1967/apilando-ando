@@ -262,7 +262,7 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
     },
     modalOverlay: {
       flex: 1,
-      backgroundColor: 'rgba(18, 30, 28, 0.5)',
+      backgroundColor: colors.overlay,
       justifyContent: 'flex-end',
     },
     sheetContainer: {

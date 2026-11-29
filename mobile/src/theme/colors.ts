@@ -16,6 +16,7 @@ export const LIGHT_COLORS = {
   // Acentos principales Citrus
   coral: '#E85B4A',
   coralLight: '#FFEDE9',
+  coralBorder: '#F5C4BC',
   coralDark: '#C53B2B',
   onCoral: '#FFFFFF',
   lima: '#D6E85A',
@@ -24,8 +25,16 @@ export const LIGHT_COLORS = {
   onLima: '#3A4300',
   aqua: '#8FD6D3',
   aquaLight: '#EAF7F6',
+  aquaBorder: '#BCE6E4',
   aquaDark: '#166664',
   onAqua: '#166664',
+
+  // Overlays y acciones destructivas
+  overlay: 'rgba(18, 30, 28, 0.45)',
+  overlayStrong: 'rgba(18, 30, 28, 0.58)',
+  danger: '#C53B2B',
+  onDanger: '#FFFFFF',
+  switchThumbOff: '#F4F3F4',
 
   // Aliados de compatibilidad con componentes existentes
   sage: '#166664',
@@ -38,6 +47,7 @@ export const LIGHT_COLORS = {
   sandLight: '#F5FAD0',
   shieldGold: '#D35400',
   shieldGoldLight: '#FFE8DF',
+  shieldGoldBorder: '#FFCDAC',
 };
 
 export const DARK_COLORS: typeof LIGHT_COLORS = {
@@ -56,6 +66,7 @@ export const DARK_COLORS: typeof LIGHT_COLORS = {
   // Acentos adaptados para contraste en fondo oscuro
   coral: '#F06F5F',
   coralLight: '#3A201D',
+  coralBorder: '#66342E',
   coralDark: '#FFA59A',
   onCoral: '#FFFFFF',
   lima: '#C9DC4A',
@@ -64,8 +75,16 @@ export const DARK_COLORS: typeof LIGHT_COLORS = {
   onLima: '#242B00',
   aqua: '#6EC2BE',
   aquaLight: '#173130',
+  aquaBorder: '#254F4D',
   aquaDark: '#8FD6D3',
   onAqua: '#0B2E2D',
+
+  // Overlays y acciones destructivas
+  overlay: 'rgba(6, 12, 10, 0.65)',
+  overlayStrong: 'rgba(6, 12, 10, 0.72)',
+  danger: '#D94436',
+  onDanger: '#FFFFFF',
+  switchThumbOff: '#A3B6B0',
 
   // Aliados de compatibilidad
   sage: '#7FD1CE',
@@ -78,6 +97,7 @@ export const DARK_COLORS: typeof LIGHT_COLORS = {
   sandLight: '#283014',
   shieldGold: '#F59E0B',
   shieldGoldLight: '#362712',
+  shieldGoldBorder: '#78521B',
 };
 
 export type ThemeColors = typeof LIGHT_COLORS;

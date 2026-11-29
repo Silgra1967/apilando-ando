@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Dimensions, Easing, Platform, StyleSheet, View } from 'react-native';
-import { THEME } from '../theme/colors';
+import { useAppTheme } from '../theme/useAppTheme';
 
 interface ConfettiBurstProps {
   triggerKey: number;
@@ -21,19 +21,17 @@ interface ParticleSpec {
   delay: number;
 }
 
-const CONFETTI_COLORS = [
-  THEME.colors.coral,
-  THEME.colors.lima,
-  THEME.colors.aqua,
-  THEME.colors.aquaDark,
-  '#F59E0B',
-];
-
 const PARTICLE_COUNT = 28;
 
 export const ConfettiBurst: React.FC<ConfettiBurstProps> = ({ triggerKey }) => {
+  const { colors } = useAppTheme();
   const progress = useRef(new Animated.Value(0)).current;
   const [visible, setVisible] = useState(false);
+
+  const confettiColors = useMemo(
+    () => [colors.coral, colors.lima, colors.aqua, colors.aquaDark, colors.shieldGold],
+    [colors]
+  );
 
   const particles = useMemo<ParticleSpec[]>(() => {
     const { width, height } = Dimensions.get('window');
@@ -50,7 +48,7 @@ export const ConfettiBurst: React.FC<ConfettiBurstProps> = ({ triggerKey }) => {
 
       return {
         id: i,
-        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        color: confettiColors[i % confettiColors.length],
         size: 7 + Math.round(Math.random() * 5),
         isCircle: i % 4 === 0,
         startX: originX + (Math.random() - 0.5) * 28,
@@ -63,7 +61,7 @@ export const ConfettiBurst: React.FC<ConfettiBurstProps> = ({ triggerKey }) => {
         delay: (i % 5) * 0.02,
       };
     });
-  }, [triggerKey]);
+  }, [triggerKey, confettiColors]);
 
   useEffect(() => {
     if (triggerKey <= 0) return;
