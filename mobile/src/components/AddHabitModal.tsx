@@ -19,7 +19,14 @@ import { Habit } from '../types/habit';
 interface AddHabitModalProps {
   visible: boolean;
   onClose: () => void;
-  onAddHabit: (name: string, color: string, anchorText?: string) => Promise<boolean | void> | void;
+  onAddHabit?: (name: string, color: string, anchorText?: string) => Promise<boolean | void> | void;
+  onEditHabit?: (
+    habitId: string,
+    name: string,
+    color: string,
+    anchorText?: string
+  ) => Promise<boolean | void> | void;
+  editingHabit?: Habit | null;
   availableAnchors: Habit[]; // Hábitos existentes para usar como ancla opcional
   hasActiveHabit?: boolean;
 }
@@ -28,9 +35,12 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
   visible,
   onClose,
   onAddHabit,
+  onEditHabit,
+  editingHabit = null,
   availableAnchors,
   hasActiveHabit = false,
 }) => {
+  const isEditing = Boolean(editingHabit);
   const [name, setName] = useState('');
   const [color, setColor] = useState(THEME.palette[0].hex);
   const [anchorText, setAnchorText] = useState('');
@@ -42,19 +52,32 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const suggestions = t.onboarding.step2Suggestions;
+  const filteredAnchors = useMemo(
+    () => availableAnchors.filter((h) => h.id !== editingHabit?.id),
+    [availableAnchors, editingHabit?.id]
+  );
 
   useEffect(() => {
     if (visible) {
       setBlockedError(false);
       setIsSaving(false);
       submittingRef.current = false;
+      if (editingHabit) {
+        setName(editingHabit.name);
+        setColor(editingHabit.color || THEME.palette[0].hex);
+        setAnchorText(editingHabit.anchorText || '');
+      } else {
+        setName('');
+        setColor(THEME.palette[0].hex);
+        setAnchorText('');
+      }
     }
-  }, [visible]);
+  }, [visible, editingHabit]);
 
   const handleSave = async () => {
     const trimmedName = name.trim();
     if (!trimmedName || submittingRef.current || isSaving) return;
-    if (hasActiveHabit) {
+    if (!isEditing && hasActiveHabit) {
       setBlockedError(true);
       return;
     }
@@ -64,14 +87,19 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
     setBlockedError(false);
 
     try {
-      const result = await onAddHabit(trimmedName, color, anchorText.trim() || undefined);
+      const cleanedAnchor = anchorText.trim() || undefined;
+      const result = editingHabit
+        ? await onEditHabit?.(editingHabit.id, trimmedName, color, cleanedAnchor)
+        : await onAddHabit?.(trimmedName, color, cleanedAnchor);
       if (result === false) {
-        setBlockedError(true);
+        if (!isEditing) setBlockedError(true);
         return;
       }
-      setName('');
-      setAnchorText('');
-      setColor(THEME.palette[0].hex);
+      if (!isEditing) {
+        setName('');
+        setAnchorText('');
+        setColor(THEME.palette[0].hex);
+      }
       onClose();
     } finally {
       submittingRef.current = false;
@@ -88,8 +116,12 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
         <View style={styles.sheetContainer}>
           <View style={styles.sheetHeader}>
             <View>
-              <Text style={styles.badgeText}>{t.modals.addTitle}</Text>
-              <Text style={styles.title}>{t.modals.addSub}</Text>
+              <Text style={styles.badgeText}>
+                {isEditing ? t.modals.editTitle : t.modals.addTitle}
+              </Text>
+              <Text style={styles.title}>
+                {isEditing ? t.modals.editSub : t.modals.addSub}
+              </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
               <Text style={styles.closeBtnText}>✕</Text>
@@ -155,9 +187,9 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
             <Text style={styles.inputLabel}>{t.modals.addAnchorLabel}</Text>
 
             {/* Si hay hábitos en mantenimiento o graduados, ofrecerlos como sugerencia */}
-            {availableAnchors.length > 0 && (
+            {filteredAnchors.length > 0 && (
               <View style={styles.anchorChipsRow}>
-                {availableAnchors.map((h) => (
+                {filteredAnchors.map((h) => (
                   <TouchableOpacity
                     key={h.id}
                     style={styles.anchorChip}
@@ -186,7 +218,7 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
               maxLength={80}
             />
 
-            {(blockedError || hasActiveHabit) && (
+            {!isEditing && (blockedError || hasActiveHabit) && (
               <View style={styles.blockedBox}>
                 <Text style={styles.blockedText}>{t.modals.addBlockedActive}</Text>
               </View>
@@ -196,15 +228,17 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
             <TouchableOpacity
               style={[
                 styles.saveBtn,
-                (!name.trim() || isSaving || hasActiveHabit) && styles.saveBtnDisabled,
+                (!name.trim() || isSaving || (!isEditing && hasActiveHabit)) && styles.saveBtnDisabled,
               ]}
               onPress={handleSave}
-              disabled={!name.trim() || isSaving || hasActiveHabit}
+              disabled={!name.trim() || isSaving || (!isEditing && hasActiveHabit)}
             >
               {isSaving ? (
                 <ActivityIndicator size="small" color={colors.onCoral} />
               ) : (
-                <Text style={styles.saveBtnText}>{t.modals.addBtn}</Text>
+                <Text style={styles.saveBtnText}>
+                  {isEditing ? t.modals.editBtn : t.modals.addBtn}
+                </Text>
               )}
             </TouchableOpacity>
           </ScrollView>

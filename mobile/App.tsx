@@ -325,7 +325,7 @@ function AppContent() {
   }
 
   // 1. Si no completó el onboarding, mostrar Onboarding
-  if (!settings.onboardingCompleted || habits.length === 0) {
+  if (!settings.onboardingCompleted) {
     return (
       <>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />

@@ -133,6 +133,11 @@ interface HabitStore {
   pauseHabit: (habitId: string) => Promise<void>;
   resumeHabit: (habitId: string) => Promise<void>;
   archiveHabit: (habitId: string) => Promise<void>;
+  updateHabit: (
+    habitId: string,
+    updates: { name: string; color: string; anchorText?: string }
+  ) => Promise<boolean>;
+  deleteHabit: (habitId: string) => Promise<void>;
   updateSettings: (newSettings: Partial<AppSettings>) => Promise<void>;
   resetAllData: () => Promise<void>;
   checkPendingShieldsAndExpiration: () => Promise<{
@@ -636,6 +641,49 @@ export const useHabitStore = create<HabitStore>((set, get) => ({
     set({ habits: updatedHabits });
     await safePersist(STORAGE_KEYS.HABITS, updatedHabits);
     syncDailyReminderFromState(updatedHabits, get().logs, get().settings);
+  },
+
+  updateHabit: async (habitId, updates) => {
+    const trimmedName = updates.name.trim();
+    if (!trimmedName) return false;
+
+    const { habits } = get();
+    let found = false;
+    const updatedHabits = habits.map((h) => {
+      if (h.id !== habitId) return h;
+      found = true;
+      return {
+        ...h,
+        name: trimmedName,
+        color: updates.color,
+        anchorText: updates.anchorText?.trim() || undefined,
+      };
+    });
+
+    if (!found) return false;
+
+    set({ habits: updatedHabits });
+    await safePersist(STORAGE_KEYS.HABITS, updatedHabits);
+    return true;
+  },
+
+  deleteHabit: async (habitId) => {
+    const { habits, logs, settings } = get();
+    const updatedHabits = habits.filter((h) => h.id !== habitId);
+    const updatedLogs: Record<string, DailyLog> = {};
+
+    for (const [key, log] of Object.entries(logs)) {
+      if (log.habitId !== habitId && !key.startsWith(`${habitId}_`)) {
+        updatedLogs[key] = log;
+      }
+    }
+
+    set({ habits: updatedHabits, logs: updatedLogs });
+    await Promise.all([
+      safePersist(STORAGE_KEYS.HABITS, updatedHabits),
+      safePersist(STORAGE_KEYS.LOGS, updatedLogs),
+    ]);
+    syncDailyReminderFromState(updatedHabits, updatedLogs, settings);
   },
 
   updateSettings: async (newSettings) => {

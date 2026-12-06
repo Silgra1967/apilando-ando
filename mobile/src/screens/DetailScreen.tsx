@@ -26,6 +26,8 @@ import {
   Archive,
   Play,
   Sprout,
+  Pencil,
+  Trash2,
 } from 'lucide-react-native';
 import { THEME, ThemeColors } from '../theme/colors';
 import { useAppTheme } from '../theme/useAppTheme';
@@ -41,6 +43,7 @@ import {
 } from '../types/habit';
 import { findMilestoneSticker } from '../types/stickers';
 import { useHabitStore } from '../store/habitStore';
+import { AddHabitModal } from '../components/AddHabitModal';
 
 interface DetailScreenProps {
   habit: Habit;
@@ -58,25 +61,32 @@ export const DetailScreen: React.FC<DetailScreenProps> = ({
   onOpenStickers,
 }) => {
   const {
+    habits,
     logs,
     promoteToMaintenance,
     graduateToAnchor,
     pauseHabit,
     resumeHabit,
     archiveHabit,
+    updateHabit,
+    deleteHabit,
   } = useHabitStore();
 
   const now = currentDateKey ? parseLocalDateStr(currentDateKey) : new Date();
   const todayStr = currentDateKey || toLocalDateStr(now);
   const readyForMaintenance = isReadyForMaintenancePromotion(habit, logs, todayStr);
   const [monthOffset, setMonthOffset] = useState<number>(0);
-  const [confirmingAction, setConfirmingAction] = useState<'graduate' | 'archive' | null>(null);
+  const [confirmingAction, setConfirmingAction] = useState<
+    'graduate' | 'archive' | 'delete' | null
+  >(null);
+  const [editModalVisible, setEditModalVisible] = useState<boolean>(false);
   const { colors, shadows } = useAppTheme();
   const { t, language, locale } = useTranslation();
   const styles = useMemo(() => createStyles(colors, shadows), [colors, shadows]);
 
   useEffect(() => {
     setConfirmingAction(null);
+    setEditModalVisible(false);
   }, [habit.id]);
 
   const viewedDate = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
@@ -197,6 +207,14 @@ export const DetailScreen: React.FC<DetailScreenProps> = ({
                   </View>
                 )}
               </View>
+              <TouchableOpacity
+                onPress={() => setEditModalVisible(true)}
+                style={styles.heroEditBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel={t.detail.editAction}
+              >
+                <Pencil size={16} color={colors.muted} />
+              </TouchableOpacity>
             </View>
           </View>
 
@@ -513,6 +531,30 @@ export const DetailScreen: React.FC<DetailScreenProps> = ({
                   </TouchableOpacity>
                 </View>
               </View>
+            ) : confirmingAction === 'delete' ? (
+              <View style={styles.confirmCard}>
+                <Text style={styles.confirmCardText}>
+                  {formatText(t.detail.deleteConfirmText, { name: habit.name })}
+                </Text>
+                <View style={styles.confirmActionsRow}>
+                  <TouchableOpacity
+                    style={styles.confirmCancelBtn}
+                    onPress={() => setConfirmingAction(null)}
+                  >
+                    <Text style={styles.confirmCancelText}>{t.detail.cancelBtn}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.confirmDangerBtn}
+                    onPress={async () => {
+                      await deleteHabit(habit.id);
+                      setConfirmingAction(null);
+                      onBack();
+                    }}
+                  >
+                    <Text style={styles.confirmDangerText}>{t.detail.deleteConfirmBtn}</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
             ) : (
               <View style={styles.secondaryActionsRow}>
                 {habit.status === 'paused' ? (
@@ -548,6 +590,14 @@ export const DetailScreen: React.FC<DetailScreenProps> = ({
                     <Text style={styles.actionPillText}>{t.detail.archiveAction}</Text>
                   </TouchableOpacity>
                 )}
+
+                <TouchableOpacity
+                  style={styles.actionPill}
+                  onPress={() => setConfirmingAction('delete')}
+                >
+                  <Trash2 size={15} color={colors.coral} />
+                  <Text style={styles.actionPillText}>{t.detail.deleteAction}</Text>
+                </TouchableOpacity>
               </View>
             )}
           </View>
@@ -555,6 +605,18 @@ export const DetailScreen: React.FC<DetailScreenProps> = ({
           <Text style={styles.gentleQuote}>{t.detail.gentleQuote}</Text>
         </View>
       </ScrollView>
+
+      <AddHabitModal
+        visible={editModalVisible}
+        onClose={() => setEditModalVisible(false)}
+        editingHabit={habit}
+        availableAnchors={habits.filter(
+          (h) => h.id !== habit.id && (h.status === 'maintenance' || h.status === 'anchor')
+        )}
+        onEditHabit={async (habitId, name, color, anchorText) => {
+          return await updateHabit(habitId, { name, color, anchorText });
+        }}
+      />
     </SafeAreaView>
   );
 };
@@ -651,6 +713,16 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
   },
   heroTitleCol: {
     flex: 1,
+  },
+  heroEditBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: THEME.radius.full,
+    backgroundColor: colors.surfaceLow,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   habitTitle: {
     fontFamily: THEME.fonts.medium,
@@ -1096,10 +1168,11 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof useAppThem
   },
   secondaryActionsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 10,
   },
   actionPill: {
-    flex: 1,
+    flexGrow: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
